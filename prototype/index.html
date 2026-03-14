@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prototype — Same Day Self Care</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .proto-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 2rem;
+      min-height: calc(100vh - 64px);
+      background: linear-gradient(160deg, #E9EDC9, #CCD5AE);
+    }
+
+    .phone-frame {
+      width: 375px;
+      min-height: 720px;
+      background: var(--color-surface);
+      border-radius: 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15), inset 0 0 0 3px #e0e0e0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .phone-notch {
+      width: 150px;
+      height: 28px;
+      background: #1a1a1a;
+      border-radius: 0 0 18px 18px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .phone-screen {
+      padding: 0;
+      min-height: 692px;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .screen { display: none; min-height: 692px; }
+    .screen.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── Screen: Home ── */
+    .s-home-header {
+      padding: 1.25rem 1.25rem 1rem;
+      background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary-light));
+      color: #fff;
+    }
+    .s-home-header .greeting { font-size: 0.85rem; opacity: 0.75; }
+    .s-home-header h2 { font-family: var(--font-display); font-size: 1.4rem; margin-top: 0.15rem; }
+    .s-home-header .location { font-size: 0.8rem; opacity: 0.65; margin-top: 0.35rem; }
+
+    .search-bar {
+      margin: -18px 1.25rem 0;
+      background: #fff;
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      box-shadow: var(--shadow-md);
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      position: relative;
+      z-index: 5;
+    }
+
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      padding: 1.25rem;
+    }
+    .cat-item {
+      text-align: center;
+      cursor: pointer;
+      padding: 0.6rem 0.25rem;
+      border-radius: var(--radius-sm);
+      transition: background var(--transition);
+      border: none;
+      background: none;
+      font-family: inherit;
+    }
+    .cat-item:hover { background: var(--color-bg-alt); }
+    .cat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      margin: 0 auto 0.35rem;
+    }
+    .cat-label { font-size: 0.7rem; font-weight: 500; color: var(--color-text); }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 1.25rem;
+      margin-top: 0.5rem;
+    }
+    .section-header h3 { font-size: 1rem; }
+    .section-header a { font-size: 0.8rem; color: var(--color-primary); }
+
+    .listing-scroll {
+      display: flex;
+      gap: 0.75rem;
+      overflow-x: auto;
+      padding: 0.75rem 1.25rem 1rem;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .listing-scroll::-webkit-scrollbar { display: none; }
+
+    .listing-card {
+      flex: 0 0 230px;
+      scroll-snap-align: start;
+      background: #fff;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      cursor: pointer;
+      transition: box-shadow var(--transition);
+      border: none;
+      font-family: inherit;
+      text-align: left;
+      padding: 0;
+    }
+    .listing-card:hover { box-shadow: var(--shadow-md); }
+    .listing-img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+    }
+    .listing-img.img-massage { background: linear-gradient(135deg, #A7C4A0, #6B9080); }
+    .listing-img.img-facial { background: linear-gradient(135deg, #F0D9B5, #D4A373); }
+    .listing-img.img-yoga { background: linear-gradient(135deg, #B8C0FF, #8B8FC7); }
+    .listing-img.img-therapy { background: linear-gradient(135deg, #A8DADC, #457B9D); }
+    .listing-img.img-nails { background: linear-gradient(135deg, #FFB5C2, #E07A8C); }
+    .listing-img.img-float { background: linear-gradient(135deg, #89C2D9, #468FAF); }
+    .listing-info { padding: 0.75rem; }
+    .listing-name { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.15rem; }
+    .listing-detail { font-size: 0.75rem; color: var(--color-text-muted); }
+    .listing-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+    .listing-price { font-weight: 700; color: var(--color-primary-dark); font-size: 0.9rem; }
+    .listing-rating { font-size: 0.75rem; color: var(--color-accent); }
+    .listing-avail {
+      display: inline-block;
+      background: #D1FAE5;
+      color: #065F46;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-full);
+      margin-top: 0.4rem;
+    }
+
+    /* ── Screen: Provider Detail ── */
+    .detail-hero {
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      position: relative;
+    }
+    .detail-back {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      font-size: 1.1rem;
+    }
+    .detail-body { padding: 1.25rem; }
+    .detail-body h2 { font-size: 1.3rem; font-family: var(--font-display); }
+    .detail-body .detail-sub {
+      font-size: 0.85rem;
+      color: var(--color-text-muted);
+      margin-top: 0.2rem;
+    }
+    .detail-stats {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .detail-stat { text-align: center; }
+    .detail-stat .val { font-weight: 700; font-size: 1.1rem; color: var(--color-primary-dark); }
+    .detail-stat .lbl { font-size: 0.7rem; color: var(--color-text-muted); }
+
+    .time-slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .time-slot {
+      padding: 0.5rem 1rem;
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      background: #fff;
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+    .time-slot:hover, .time-slot.selected {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+      color: #fff;
+    }
+
+    .detail-actions {
+      padding: 1rem 1.25rem;
+      position: sticky;
+      bottom: 0;
+      background: #fff;
+      border-top: 1px solid var(--color-border);
+    }
+    .detail-actions .btn { width: 100%; justify-content: center; }
+
+    /* ── Screen: Confirmation ── */
+    .confirm-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 3rem 1.5rem;
+      min-height: 692px;
+    }
+    .confirm-check {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--color-success), #34D399);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      margin-bottom: 1.5rem;
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+    .confirm-screen h2 { font-family: var(--font-display); font-size: 1.5rem; color: var(--color-primary-dark); }
+    .confirm-screen p { color: var(--color-text-muted); margin-top: 0.5rem; font-size: 0.95rem; }
+    .confirm-details {
+      background: var(--color-bg-alt);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-top: 1.5rem;
+      width: 100%;
+      text-align: left;
+    }
+    .confirm-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 0.9rem;
+    }
+    .confirm-row:last-child { border: none; }
+    .confirm-row .label { color: var(--color-text-muted); }
+    .confirm-row .value { font-weight: 600; }
+
+    /* ── Screen: Browse / Category ── */
+    .browse-header {
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .browse-header button {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 0.25rem;
+    }
+    .browse-header h2 { font-size: 1.1rem; font-weight: 600; }
+
+    .filter-bar {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.75rem 1.25rem;
+      overflow-x: auto;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex-shrink: 0;
+      padding: 0.4rem 0.9rem;
+      border-radius: var(--radius-full);
+      font-size: 0.8rem;
+      border: 1.5px solid var(--color-border);
+      background: #fff;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all var(--transition);
+    }
+    .filter-chip:hover, .filter-chip.active {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+      color: #fff;
+    }
+
+    .browse-list { padding: 0.5rem 1.25rem 1rem; }
+    .browse-item {
+      display: flex;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+      background: none;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+    }
+    .browse-item:last-child { border: none; }
+    .browse-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .browse-item-info { flex: 1; }
+    .browse-item-name { font-weight: 600; font-size: 0.9rem; }
+    .browse-item-desc { font-size: 0.75rem; color: var(--color-text-muted); margin-top: 0.1rem; }
+    .browse-item-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 0.35rem; }
+    .browse-item-price { font-weight: 700; font-size: 0.85rem; color: var(--color-primary-dark); }
+    .browse-item-slots { font-size: 0.7rem; color: var(--color-success); font-weight: 600; }
+
+    /* ── Side panel annotation ── */
+    .proto-sidebar {
+      max-width: 320px;
+      margin-left: 2rem;
+      padding-top: 1rem;
+    }
+    .proto-sidebar h3 { font-size: 1rem; color: var(--color-primary-dark); margin-bottom: 0.5rem; }
+    .proto-sidebar p { font-size: 0.85rem; color: var(--color-text-muted); line-height: 1.6; }
+    .proto-sidebar .annotation {
+      background: var(--color-surface);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      box-shadow: var(--shadow-sm);
+      border-left: 3px solid var(--color-primary);
+    }
+    .annotation .ann-title { font-weight: 600; font-size: 0.85rem; margin-bottom: 0.25rem; }
+
+    /* ── Tab bar ── */
+    .tab-bar {
+      display: flex;
+      justify-content: space-around;
+      padding: 0.6rem 0;
+      border-top: 1px solid var(--color-border);
+      background: #fff;
+      position: sticky;
+      bottom: 0;
+    }
+    .tab-item {
+      text-align: center;
+      cursor: pointer;
+      color: var(--color-text-muted);
+      font-size: 0.65rem;
+      background: none;
+      border: none;
+      font-family: inherit;
+      padding: 0.25rem 0.5rem;
+    }
+    .tab-item.active { color: var(--color-primary); }
+    .tab-icon { font-size: 1.2rem; display: block; margin-bottom: 0.1rem; }
+
+    @media (max-width: 850px) {
+      .proto-wrapper { flex-direction: column; align-items: center; }
+      .proto-sidebar { margin-left: 0; margin-top: 2rem; max-width: 375px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a href="../index.html" class="logo">Same Day Self Care</a>
+    <ul class="nav-links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../prd/index.html">PRD</a></li>
+      <li><a href="index.html" class="active">Prototype</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="proto-wrapper">
+  <div class="phone-frame">
+    <div class="phone-notch"></div>
+    <div class="phone-screen">
+
+      <!-- SCREEN: HOME -->
+      <div class="screen active" id="screen-home">
+        <div class="s-home-header">
+          <div class="greeting">Good afternoon ☀️</div>
+          <h2>What do you need today?</h2>
+          <div class="location">📍 Brooklyn, NY</div>
+        </div>
+        <div class="search-bar" onclick="showScreen('screen-browse', 'Massage')">
+          🔍 Search providers, services...
+        </div>
+        <div class="categories">
+          <button class="cat-item" onclick="showScreen('screen-browse', 'Massage')">
+            <div class="cat-icon" style="background:#D1FAE5;">💆</div>
+            <div class="cat-label">Massage</div>
+          </button>
+          <button class="cat-item" onclick="showScreen('screen-browse', 'Facial')">
+            <div class="cat-icon" style="background:#FEF3C7;">✨</div>
+            <div class="cat-label">Facial</div>
+          </button>
+          <button class="cat-item" onclick="showScreen('screen-browse', 'Yoga')">
+            <div class="cat-icon" style="background:#DBEAFE;">🧘</div>
+            <div class="cat-label">Yoga</div>
+          </button>
+          <button class="cat-item" onclick="showScreen('screen-browse', 'Therapy')">
+            <div class="cat-icon" style="background:#E0E7FF;">🧠</div>
+            <div class="cat-label">Therapy</div>
+          </button>
+          <button class="cat-item" onclick="showScreen('screen-browse', 'Nails')">
+            <div class="cat-icon" style="background:#FFE4E6;">💅</div>
+            <div class="cat-label">Nails</div>
+          </button>
+          <button class="cat-item" onclick="showScreen('screen-browse', 'Float')">
+            <div class="cat-icon" style="background:#CFFAFE;">🌊</div>
+            <div class="cat-label">Float</div>
+          </button>
+          <button class="cat-item" onclick="showScreen('screen-browse', 'Hair')">
+            <div class="cat-icon" style="background:#FDE68A;">💇</div>
+            <div class="cat-label">Hair</div>
+          </button>
+          <button class="cat-item" onclick="showScreen('screen-browse', 'Acupuncture')">
+            <div class="cat-icon" style="background:#D1D5DB;">📌</div>
+            <div class="cat-label">Acu</div>
+          </button>
+        </div>
+
+        <div class="section-header">
+          <h3>Available now</h3>
+          <a href="#" onclick="event.preventDefault();showScreen('screen-browse', 'All')">See all</a>
+        </div>
+        <div class="listing-scroll">
+          <button class="listing-card" onclick="showScreen('screen-detail', 0)">
+            <div class="listing-img img-massage">💆</div>
+            <div class="listing-info">
+              <div class="listing-name">Serenity Bodywork</div>
+              <div class="listing-detail">Deep tissue · 0.4 mi</div>
+              <div class="listing-meta">
+                <span class="listing-price">$95</span>
+                <span class="listing-rating">★ 4.9</span>
+              </div>
+              <span class="listing-avail">3 slots today</span>
+            </div>
+          </button>
+          <button class="listing-card" onclick="showScreen('screen-detail', 1)">
+            <div class="listing-img img-facial">✨</div>
+            <div class="listing-info">
+              <div class="listing-name">Glow Bar</div>
+              <div class="listing-detail">Express facial · 0.7 mi</div>
+              <div class="listing-meta">
+                <span class="listing-price">$75</span>
+                <span class="listing-rating">★ 4.8</span>
+              </div>
+              <span class="listing-avail">2 slots today</span>
+            </div>
+          </button>
+          <button class="listing-card" onclick="showScreen('screen-detail', 2)">
+            <div class="listing-img img-yoga">🧘</div>
+            <div class="listing-info">
+              <div class="listing-name">Flow Studio</div>
+              <div class="listing-detail">Vinyasa class · 1.1 mi</div>
+              <div class="listing-meta">
+                <span class="listing-price">$28</span>
+                <span class="listing-rating">★ 4.7</span>
+              </div>
+              <span class="listing-avail">5 spots left</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="section-header">
+          <h3>Popular nearby</h3>
+        </div>
+        <div class="listing-scroll">
+          <button class="listing-card" onclick="showScreen('screen-detail', 3)">
+            <div class="listing-img img-therapy">🧠</div>
+            <div class="listing-info">
+              <div class="listing-name">Calm Space Therapy</div>
+              <div class="listing-detail">Talk therapy · 0.9 mi</div>
+              <div class="listing-meta">
+                <span class="listing-price">$120</span>
+                <span class="listing-rating">★ 4.9</span>
+              </div>
+              <span class="listing-avail">1 slot today</span>
+            </div>
+          </button>
+          <button class="listing-card" onclick="showScreen('screen-detail', 4)">
+            <div class="listing-img img-nails">💅</div>
+            <div class="listing-info">
+              <div class="listing-name">Lacquer Lounge</div>
+              <div class="listing-detail">Gel manicure · 0.3 mi</div>
+              <div class="listing-meta">
+                <span class="listing-price">$45</span>
+                <span class="listing-rating">★ 4.6</span>
+              </div>
+              <span class="listing-avail">4 slots today</span>
+            </div>
+          </button>
+          <button class="listing-card" onclick="showScreen('screen-detail', 5)">
+            <div class="listing-img img-float">🌊</div>
+            <div class="listing-info">
+              <div class="listing-name">Float Lab BK</div>
+              <div class="listing-detail">60-min float · 1.4 mi</div>
+              <div class="listing-meta">
+                <span class="listing-price">$65</span>
+                <span class="listing-rating">★ 4.8</span>
+              </div>
+              <span class="listing-avail">2 slots today</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-item active"><span class="tab-icon">🏠</span>Home</button>
+          <button class="tab-item" onclick="showScreen('screen-browse', 'All')"><span class="tab-icon">🔍</span>Browse</button>
+          <button class="tab-item"><span class="tab-icon">🗓</span>Bookings</button>
+          <button class="tab-item"><span class="tab-icon">👤</span>Profile</button>
+        </div>
+      </div>
+
+      <!-- SCREEN: BROWSE -->
+      <div class="screen" id="screen-browse">
+        <div class="browse-header">
+          <button onclick="showScreen('screen-home')">←</button>
+          <h2 id="browse-title">Massage</h2>
+        </div>
+        <div class="filter-bar">
+          <button class="filter-chip active">Available now</button>
+          <button class="filter-chip">Under $80</button>
+          <button class="filter-chip">Top rated</button>
+          <button class="filter-chip">Within 1 mi</button>
+          <button class="filter-chip">Next 2 hrs</button>
+        </div>
+        <div class="browse-list" id="browse-list"></div>
+        <div class="tab-bar">
+          <button class="tab-item" onclick="showScreen('screen-home')"><span class="tab-icon">🏠</span>Home</button>
+          <button class="tab-item active"><span class="tab-icon">🔍</span>Browse</button>
+          <button class="tab-item"><span class="tab-icon">🗓</span>Bookings</button>
+          <button class="tab-item"><span class="tab-icon">👤</span>Profile</button>
+        </div>
+      </div>
+
+      <!-- SCREEN: PROVIDER DETAIL -->
+      <div class="screen" id="screen-detail">
+        <div class="detail-hero" id="detail-hero">
+          <button class="detail-back" onclick="goBack()">←</button>
+          <span id="detail-emoji"></span>
+        </div>
+        <div class="detail-body">
+          <h2 id="detail-name"></h2>
+          <div class="detail-sub" id="detail-sub"></div>
+          <div class="detail-stats">
+            <div class="detail-stat"><div class="val" id="detail-rating"></div><div class="lbl">Rating</div></div>
+            <div class="detail-stat"><div class="val" id="detail-reviews"></div><div class="lbl">Reviews</div></div>
+            <div class="detail-stat"><div class="val" id="detail-distance"></div><div class="lbl">Away</div></div>
+            <div class="detail-stat"><div class="val" id="detail-price"></div><div class="lbl">From</div></div>
+          </div>
+          <h3 style="margin-top:1rem;font-size:0.95rem;">Available today</h3>
+          <div class="time-slots" id="detail-slots"></div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn btn-primary btn-lg" id="book-btn" onclick="bookAppointment()">Book Now</button>
+        </div>
+      </div>
+
+      <!-- SCREEN: CONFIRMATION -->
+      <div class="screen" id="screen-confirm">
+        <div class="confirm-screen">
+          <div class="confirm-check">✓</div>
+          <h2>You're booked!</h2>
+          <p>Your appointment has been confirmed. See you soon.</p>
+          <div class="confirm-details">
+            <div class="confirm-row"><span class="label">Provider</span><span class="value" id="conf-provider"></span></div>
+            <div class="confirm-row"><span class="label">Service</span><span class="value" id="conf-service"></span></div>
+            <div class="confirm-row"><span class="label">Time</span><span class="value" id="conf-time"></span></div>
+            <div class="confirm-row"><span class="label">Total</span><span class="value" id="conf-total"></span></div>
+          </div>
+          <button class="btn btn-primary btn-lg mt-4" onclick="showScreen('screen-home')" style="width:100%;">Back to Home</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="proto-sidebar">
+    <h3>Interactive Prototype</h3>
+    <p class="mb-2">Click through the screens to experience the core booking flow. This prototype demonstrates the consumer-side MVP.</p>
+    <div class="annotation">
+      <div class="ann-title">Current Screen</div>
+      <p id="sidebar-annotation">Home — The feed shows real-time same-day openings. Categories provide quick filtering. Location is auto-detected.</p>
+    </div>
+    <div class="annotation">
+      <div class="ann-title">Flow</div>
+      <p>Home → Browse/Category → Provider Detail → Select Time → Booking Confirmation</p>
+    </div>
+    <div class="annotation">
+      <div class="ann-title">Design Decisions</div>
+      <p>Horizontal scroll for listings (mobile-native pattern). Two-tap booking to minimize friction. Green "slots today" badges create urgency.</p>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <p>&copy; 2026 Same Day Self Care &middot; A product concept by Lucy Meadow</p>
+</footer>
+
+<script>
+const providers = [
+  { name: 'Serenity Bodywork', type: 'Deep tissue massage', emoji: '💆', bg: 'img-massage', rating: '4.9', reviews: '127', distance: '0.4 mi', price: '$95', slots: ['2:00 PM', '3:30 PM', '5:00 PM'] },
+  { name: 'Glow Bar', type: 'Express facial', emoji: '✨', bg: 'img-facial', rating: '4.8', reviews: '94', distance: '0.7 mi', price: '$75', slots: ['1:30 PM', '4:00 PM'] },
+  { name: 'Flow Studio', type: 'Vinyasa yoga class', emoji: '🧘', bg: 'img-yoga', rating: '4.7', reviews: '203', distance: '1.1 mi', price: '$28', slots: ['12:00 PM', '2:00 PM', '4:30 PM', '6:00 PM', '7:30 PM'] },
+  { name: 'Calm Space Therapy', type: 'Talk therapy session', emoji: '🧠', bg: 'img-therapy', rating: '4.9', reviews: '56', distance: '0.9 mi', price: '$120', slots: ['3:00 PM'] },
+  { name: 'Lacquer Lounge', type: 'Gel manicure', emoji: '💅', bg: 'img-nails', rating: '4.6', reviews: '178', distance: '0.3 mi', price: '$45', slots: ['1:00 PM', '2:30 PM', '4:00 PM', '5:30 PM'] },
+  { name: 'Float Lab BK', type: '60-min float therapy', emoji: '🌊', bg: 'img-float', rating: '4.8', reviews: '89', distance: '1.4 mi', price: '$65', slots: ['2:00 PM', '4:00 PM'] },
+];
+
+let currentProvider = null;
+let selectedSlot = null;
+let previousScreen = 'screen-home';
+
+const annotations = {
+  'screen-home': 'Home — The feed shows real-time same-day openings. Categories provide quick filtering. Location is auto-detected.',
+  'screen-browse': 'Browse — Filtered list view with chips for quick refinement. Each listing shows availability count to drive urgency.',
+  'screen-detail': 'Provider Detail — Full profile with ratings, distance, price, and available time slots. One tap to select a time.',
+  'screen-confirm': 'Confirmation — Immediate feedback with booking details. Clear summary builds confidence. One-tap return to home.',
+};
+
+function showScreen(id, data) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+
+  if (id === 'screen-browse') {
+    const title = data || 'All';
+    document.getElementById('browse-title').textContent = title;
+    renderBrowseList(title);
+    previousScreen = 'screen-home';
+  }
+
+  if (id === 'screen-detail' && typeof data === 'number') {
+    renderDetail(data);
+    previousScreen = document.querySelector('.screen.active')?.id || 'screen-home';
+  }
+
+  document.getElementById(id).classList.add('active');
+  document.getElementById('sidebar-annotation').textContent = annotations[id] || '';
+  document.querySelector('.phone-screen').scrollTop = 0;
+}
+
+function goBack() {
+  showScreen(previousScreen);
+}
+
+function renderBrowseList(category) {
+  const list = document.getElementById('browse-list');
+  list.innerHTML = '';
+  providers.forEach((p, i) => {
+    const item = document.createElement('button');
+    item.className = 'browse-item';
+    item.onclick = () => { previousScreen = 'screen-browse'; showScreen('screen-detail', i); };
+    item.innerHTML = `
+      <div class="browse-thumb ${p.bg}" style="color:#fff">${p.emoji}</div>
+      <div class="browse-item-info">
+        <div class="browse-item-name">${p.name}</div>
+        <div class="browse-item-desc">${p.type} · ${p.distance} · ★ ${p.rating}</div>
+        <div class="browse-item-bottom">
+          <span class="browse-item-price">${p.price}</span>
+          <span class="browse-item-slots">${p.slots.length} slot${p.slots.length > 1 ? 's' : ''} today</span>
+        </div>
+      </div>`;
+    list.appendChild(item);
+  });
+}
+
+function renderDetail(index) {
+  const p = providers[index];
+  currentProvider = p;
+  selectedSlot = null;
+
+  const hero = document.getElementById('detail-hero');
+  hero.className = 'detail-hero ' + p.bg;
+  document.getElementById('detail-emoji').textContent = p.emoji;
+  document.getElementById('detail-name').textContent = p.name;
+  document.getElementById('detail-sub').textContent = p.type + ' · ' + p.distance;
+  document.getElementById('detail-rating').textContent = '★ ' + p.rating;
+  document.getElementById('detail-reviews').textContent = p.reviews;
+  document.getElementById('detail-distance').textContent = p.distance;
+  document.getElementById('detail-price').textContent = p.price;
+
+  const slotsEl = document.getElementById('detail-slots');
+  slotsEl.innerHTML = '';
+  p.slots.forEach(time => {
+    const btn = document.createElement('button');
+    btn.className = 'time-slot';
+    btn.textContent = time;
+    btn.onclick = () => {
+      slotsEl.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedSlot = time;
+    };
+    slotsEl.appendChild(btn);
+  });
+
+  document.getElementById('book-btn').textContent = 'Select a time to book';
+}
+
+function bookAppointment() {
+  if (!selectedSlot || !currentProvider) {
+    document.getElementById('book-btn').textContent = '↑ Please select a time slot';
+    return;
+  }
+  document.getElementById('conf-provider').textContent = currentProvider.name;
+  document.getElementById('conf-service').textContent = currentProvider.type;
+  document.getElementById('conf-time').textContent = 'Today, ' + selectedSlot;
+  document.getElementById('conf-total').textContent = currentProvider.price;
+  showScreen('screen-confirm');
+}
+</script>
+
+</body>
+</html>
